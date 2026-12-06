@@ -3,6 +3,8 @@
 An interactive history of popular music, starting with **rock**: how genres developed from one another, who
 shaped them, and how bands and musicians connect. Static site, no backend.
 
+**[View the live site](https://ibrencsics.github.io/music-history/)**
+
 - **Timeline**: genres as lanes over the decades, ordered by lineage, with derivation arrows. Hover a genre to
   trace its ancestors and descendants.
 - **Network**: force-directed graph of genres and artists, optionally placed by year, with a "play history" slider.

@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadSite } from '../../lib/data';
+import { timelineLanes } from '../../lib/graph/lineage';
+import { firstYear, formatPeriods } from '../../lib/graph/periods';
+import { artistHref, genreHref, href } from '../../lib/links';
+
+const { data, colors, genres } = await loadSite();
+const lanes = timelineLanes(data.genres);
+const groups = data.genres
+  .map((g) => ({
+    genre: g,
+    artists: data.artists.filter((a) => a.genres[0] === g.id).sort((a, b) => firstYear(a.active) - firstYear(b.active)),
+  }))
+  .filter((group) => group.artists.length > 0)
+  .sort((a, b) => (lanes.get(a.genre.id) ?? 0) - (lanes.get(b.genre.id) ?? 0));
+---
+
+<BaseLayout title="Artists" description="Bands and solo artists by their primary genre.">
+  <h1>Artists</h1>
+  <p class="lede">
+    {data.artists.length} bands and solo artists, grouped by primary genre in lineage order. Use <a href={href('search/?kind=artist')}>search</a> to filter
+    by decade or country.
+  </p>
+  <div class="columns">
+    {
+      groups.map(({ genre, artists }) => (
+        <section>
+          <h3>
+            <span class="swatch" style={`background:${colors[genre.id]}`} />
+            <a href={genreHref(genre.id)}>{genres.get(genre.id)?.name}</a>
+          </h3>
+          <ul class="entity-list">
+            {artists.map((a) => (
+              <li>
+                <a href={artistHref(a.id)}>{a.name}</a>
+                <small>
+                  {formatPeriods(a.active)} · {a.country}
+                </small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>

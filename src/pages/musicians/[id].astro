@@ -1,0 +1,127 @@
+---
+import { getCollection, render } from 'astro:content';
+import AnecdoteList from '../../components/AnecdoteList.astro';
+import WikipediaSummary from '../../components/detail/WikipediaSummary';
+import PeriodChart from '../../components/viz/PeriodChart';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadSite } from '../../lib/data';
+import { anecdotesAbout, membershipsOf } from '../../lib/graph/relations';
+import { artistHref, genreHref } from '../../lib/links';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('musicians');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const site = await loadSite();
+const { data, colors } = site;
+const musician = site.musicians.get(entry.id)!;
+const memberships = membershipsOf(data, musician.id);
+const bandIds = [...new Set(memberships.map((m) => m.artist.id))];
+const rows = bandIds.map((id) => {
+  const band = site.artists.get(id)!;
+  return {
+    id,
+    label: band.name,
+    href: artistHref(id),
+    color: colors[band.genres[0]!]!,
+    bars: memberships.filter((m) => m.artist.id === id).map((m) => ({ start: m.start, end: m.end, label: m.roles.join(', ') })),
+  };
+});
+const genreIds = [...new Set(memberships.flatMap((m) => m.artist.genres))];
+const lifeEnd = musician.died ?? undefined;
+const anecdotes = anecdotesAbout(data, 'musician', musician.id).map((a) => a.id);
+const hasBody = Boolean(entry.body?.trim());
+---
+
+<BaseLayout title={musician.name} description={musician.summary}>
+  <p class="eyebrow">
+    Musician · {musician.instruments.join(', ')}
+    {musician.born && (musician.died ? ` · ${musician.born}–${musician.died}` : ` · born ${musician.born}`)}
+  </p>
+  <h1>{musician.name}</h1>
+  <p class="lede">{musician.summary}</p>
+
+  <div class="entity-grid">
+    <div>
+      {
+        rows.length > 0 && (
+          <section>
+            <h2>Bands over time</h2>
+            <PeriodChart
+              client:visible
+              rows={rows}
+              domain={musician.born ? [musician.born + 10, (lifeEnd ?? 2026) + 1] : undefined}
+              labelWidth={190}
+            />
+          </section>
+        )
+      }
+
+      {
+        hasBody && (
+          <section class="prose">
+            <h2>Notes</h2>
+            <Content />
+          </section>
+        )
+      }
+
+      {
+        genreIds.length > 0 && (
+          <section>
+            <h2>Genres played</h2>
+            <ul class="chips">
+              {genreIds.map((id) => (
+                <li>
+                  <a href={genreHref(id)}>
+                    <span class="swatch" style={`background:${colors[id]}`} />
+                    {site.genres.get(id)?.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <AnecdoteList ids={anecdotes} />
+    </div>
+    <aside class="aside-box">
+      <dl class="facts">
+        {
+          musician.born && (
+            <>
+              <dt>Born</dt>
+              <dd>{musician.born}</dd>
+            </>
+          )
+        }
+        {
+          musician.died && (
+            <>
+              <dt>Died</dt>
+              <dd>{musician.died}</dd>
+            </>
+          )
+        }
+        <dt>Instruments</dt>
+        <dd>{musician.instruments.join(', ')}</dd>
+        <dt>Bands</dt>
+        <dd>
+          {
+            bandIds.map((id, i) => (
+              <>
+                {i > 0 && ', '}
+                <a href={artistHref(id)}>{site.artists.get(id)?.name}</a>
+              </>
+            ))
+          }
+        </dd>
+      </dl>
+      {musician.wikipedia && <WikipediaSummary client:visible title={musician.wikipedia} />}
+    </aside>
+  </div>
+</BaseLayout>

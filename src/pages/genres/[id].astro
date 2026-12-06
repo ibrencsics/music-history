@@ -1,0 +1,168 @@
+---
+import { getCollection, render } from 'astro:content';
+import AnecdoteList from '../../components/AnecdoteList.astro';
+import WikipediaSummary from '../../components/detail/WikipediaSummary';
+import MiniLineage from '../../components/viz/MiniLineage';
+import PeriodChart from '../../components/viz/PeriodChart';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadSite } from '../../lib/data';
+import { genreNeighbours, type LineageKind } from '../../lib/graph/lineage';
+import { formatPeriod, formatPeriods } from '../../lib/graph/periods';
+import { anecdotesAbout, artistsOfGenre } from '../../lib/graph/relations';
+import { artistHref, genreHref, href } from '../../lib/links';
+import { familyColor } from '../../lib/viz/colors';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('genres');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const site = await loadSite();
+const { data, colors } = site;
+const genre = site.genres.get(entry.id)!;
+const color = colors[genre.id]!;
+
+const { predecessors, successors } = genreNeighbours(data.genres, genre.id);
+const lineageItem = (id: string, kind: LineageKind) => {
+  const g = site.genres.get(id)!;
+  return { id, name: g.name, href: genreHref(id), color: colors[id]!, year: g.period.start, kind };
+};
+const byYear = (a: { year: number }, b: { year: number }) => a.year - b.year;
+const preds = predecessors.map((e) => lineageItem(e.source, e.kind)).sort(byYear);
+const succs = successors.map((e) => lineageItem(e.target, e.kind)).sort(byYear);
+
+// Path from the hierarchy root down to this genre, and direct subgenres.
+const path: string[] = [];
+for (let current: string | undefined = genre.parents[0]; current && !path.includes(current); current = site.genres.get(current)?.parents[0]) {
+  path.unshift(current);
+}
+const subgenres = data.genres.filter((g) => g.parents[0] === genre.id).sort((a, b) => a.period.start - b.period.start);
+
+const artists = artistsOfGenre(data, genre.id);
+const keyArtists = artists.slice(0, 18).sort((a, b) => a.active[0]!.start - b.active[0]!.start);
+const anecdotes = anecdotesAbout(data, 'genre', genre.id).map((a) => a.id);
+const hasBody = Boolean(entry.body?.trim());
+---
+
+<BaseLayout title={genre.name} description={genre.summary}>
+  <p class="eyebrow">
+    <span class="swatch" style={`background:${familyColor(genre.family)}`}></span>
+    {[`${genre.family} genre`, formatPeriod(genre.period), genre.origin.join(', ')].filter(Boolean).join(' · ')}
+  </p>
+  <h1><span class="swatch swatch-lg" style={`background:${color}`}></span>{genre.name}</h1>
+  <p class="lede">{genre.summary}</p>
+
+  <h2>Lineage</h2>
+  <MiniLineage
+    client:visible
+    center={{ id: genre.id, name: genre.name, href: genreHref(genre.id), color, year: genre.period.start }}
+    predecessors={preds}
+    successors={succs}
+  />
+  <p class="small muted">
+    Solid curves: developed from or subgenre of. Dotted: looser influence. See the whole picture on the{' '}
+    <a href={href('timeline/')}>timeline</a>.
+  </p>
+
+  <div class="entity-grid">
+    <div>
+      {
+        hasBody && (
+          <section class="prose">
+            <h2>History</h2>
+            <Content />
+          </section>
+        )
+      }
+
+      {
+        keyArtists.length > 0 && (
+          <section>
+            <h2>Key artists over time</h2>
+            <PeriodChart
+              client:visible
+              rows={keyArtists.map((a) => ({
+                id: a.id,
+                label: a.name,
+                href: artistHref(a.id),
+                color: colors[a.genres[0]!]!,
+                bars: a.active.map((p) => ({ ...p })),
+              }))}
+              highlight={{ start: genre.period.start, end: genre.period.end, label: `${genre.name} era` }}
+            />
+          </section>
+        )
+      }
+
+      {
+        artists.length > 0 && (
+          <section>
+            <h2>All artists ({artists.length})</h2>
+            <ul class="chips">
+              {artists.map((a) => (
+                <li>
+                  <a href={artistHref(a.id)} title={`${a.summary} (${formatPeriods(a.active)})`}>
+                    <span class="swatch" style={`background:${colors[a.genres[0]!]}`} />
+                    {a.name}
+                    {a.genres[0] !== genre.id && <span class="muted">*</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p class="small muted">* a secondary genre of the artist.</p>
+          </section>
+        )
+      }
+
+      <AnecdoteList ids={anecdotes} />
+    </div>
+
+    <aside class="aside-box">
+      <dl class="facts">
+        <dt>Period</dt>
+        <dd>{formatPeriod(genre.period)}</dd>
+        {
+          genre.origin.length > 0 && (
+            <>
+              <dt>Origin</dt>
+              <dd>{genre.origin.join(', ')}</dd>
+            </>
+          )
+        }
+        {
+          path.length > 0 && (
+            <>
+              <dt>Hierarchy</dt>
+              <dd>
+                {path.map((id) => (
+                  <>
+                    <a href={genreHref(id)}>{site.genres.get(id)?.name}</a> ›{' '}
+                  </>
+                ))}
+                {genre.name}
+              </dd>
+            </>
+          )
+        }
+        {
+          subgenres.length > 0 && (
+            <>
+              <dt>Subgenres</dt>
+              <dd>
+                {subgenres.map((g, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    <a href={genreHref(g.id)}>{g.name}</a>
+                  </>
+                ))}
+              </dd>
+            </>
+          )
+        }
+      </dl>
+      {genre.wikipedia && <WikipediaSummary client:visible title={genre.wikipedia} />}
+    </aside>
+  </div>
+</BaseLayout>

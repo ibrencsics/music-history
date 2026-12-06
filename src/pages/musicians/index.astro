@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadSite } from '../../lib/data';
+import { membershipsOf } from '../../lib/graph/relations';
+import { artistHref, musicianHref } from '../../lib/links';
+
+const { data } = await loadSite();
+const surname = (name: string) => name.split(' ').at(-1)!;
+const musicians = [...data.musicians]
+  .sort((a, b) => surname(a.name).localeCompare(surname(b.name)))
+  .map((m) => ({ musician: m, bands: [...new Map(membershipsOf(data, m.id).map((x) => [x.artist.id, x.artist])).values()] }));
+const connectors = musicians.filter((m) => m.bands.length > 1);
+---
+
+<BaseLayout title="Musicians" description="The people behind the bands.">
+  <h1>Musicians</h1>
+  <p class="lede">
+    {data.musicians.length} musicians. {connectors.length} of them played in more than one band here, linking the scenes together.
+  </p>
+  <ul class="card-list">
+    {
+      musicians.map(({ musician, bands }) => (
+        <li class="card">
+          <a href={musicianHref(musician.id)}>{musician.name}</a>
+          <span>
+            {bands.map((b, i) => (
+              <>
+                {i > 0 && ', '}
+                <a class="plain" href={artistHref(b.id)}>
+                  {b.name}
+                </a>
+              </>
+            ))}
+          </span>
+          <small>
+            {musician.instruments.join(', ')}
+            {musician.born && (musician.died ? ` · ${musician.born}–${musician.died}` : ` · born ${musician.born}`)}
+          </small>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>

@@ -1,0 +1,18 @@
+---
+import SearchApp from '../components/search/SearchApp';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadSite } from '../lib/data';
+import { buildSearchIndex } from '../lib/graph/search';
+
+const { data, colors } = await loadSite();
+const index = buildSearchIndex(data);
+const keyedColors: Record<string, string> = {
+  ...Object.fromEntries(data.genres.map((g) => [`genre:${g.id}`, colors[g.id]!])),
+  ...Object.fromEntries(data.artists.map((a) => [`artist:${a.id}`, colors[a.genres[0]!]!])),
+};
+---
+
+<BaseLayout title="Search" description="Search genres, artists, musicians and anecdotes.">
+  <h1>Search</h1>
+  <SearchApp client:load index={index} colors={keyedColors} />
+</BaseLayout>

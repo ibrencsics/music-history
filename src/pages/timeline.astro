@@ -1,0 +1,16 @@
+---
+import GenreTimeline from '../components/views/GenreTimeline';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadSite } from '../lib/data';
+
+const { data, colors, artistCounts } = await loadSite();
+---
+
+<BaseLayout title="Timeline" description="Rock genres as lanes over the decades, with derivation arrows." wide>
+  <h1>Genre timeline</h1>
+  <p class="lede">
+    When each genre emerged, how long its main era lasted, and what it grew out of. Hover a genre to highlight its whole
+    ancestry and everything it led to.
+  </p>
+  <GenreTimeline client:load genres={data.genres} colors={colors} artistCounts={artistCounts} />
+</BaseLayout>

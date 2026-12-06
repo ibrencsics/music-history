@@ -1,0 +1,15 @@
+---
+import GenreHierarchy from '../components/views/GenreHierarchy';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadSite } from '../lib/data';
+import { hierarchyForest } from '../lib/graph/lineage';
+
+const { data, colors, artistCounts } = await loadSite();
+const forest = hierarchyForest(data.genres);
+---
+
+<BaseLayout title="Hierarchy" description="The family tree of rock genres and subgenres." wide>
+  <h1>Genre hierarchy</h1>
+  <p class="lede">Which genres are subgenres of which: from broad families down to specific scenes.</p>
+  <GenreHierarchy client:load forest={forest} colors={colors} artistCounts={artistCounts} />
+</BaseLayout>

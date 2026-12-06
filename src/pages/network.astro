@@ -1,0 +1,18 @@
+---
+import GenreNetwork from '../components/views/GenreNetwork';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadSite } from '../lib/data';
+import { buildNetwork } from '../lib/graph/network';
+
+const { data, colors } = await loadSite();
+const network = buildNetwork(data);
+---
+
+<BaseLayout title="Network" description="Genres and artists as a network of derivations and influences." wide>
+  <h1>Influence network</h1>
+  <p class="lede">
+    Genres, the artists who play them, and the influences between them. Press “Play history” to watch rock's family grow
+    year by year.
+  </p>
+  <GenreNetwork client:only="react" network={network} colors={colors} />
+</BaseLayout>

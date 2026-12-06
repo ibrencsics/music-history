@@ -1,0 +1,26 @@
+{
+ "type": "standard",
+ "title": "Nirvana (band)",
+ "displaytitle": "<span lang=\"en\" dir=\"ltr\"><span class=\"mw-page-title-main\">Nirvana (band)</span></span>",
+ "description": "American rock band (1987\u20131994)",
+ "extract": "Nirvana was an American rock band formed in Aberdeen, Washington, in 1987. Founded by lead singer and guitarist Kurt Cobain and bassist Krist Novoselic, the band went through a succession of drummers, most notably Chad Channing, before recruiting Dave Grohl in 1990. Nirvana's success popularized alternative rock, and they were often referenced as the flagship band of Generation X. Their music maintains a popular following and continues to influence rock culture.",
+ "thumbnail": {
+  "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Nirvana_around_1992.jpg/330px-Nirvana_around_1992.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "width": 330,
+  "height": 311
+ },
+ "content_urls": {
+  "desktop": {
+   "page": "https://en.wikipedia.org/wiki/Nirvana_(band)",
+   "revisions": "https://en.wikipedia.org/wiki/Nirvana_(band)?action=history",
+   "edit": "https://en.wikipedia.org/wiki/Nirvana_(band)?action=edit",
+   "talk": "https://en.wikipedia.org/wiki/Talk:Nirvana_(band)"
+  },
+  "mobile": {
+   "page": "https://en.wikipedia.org/wiki/Nirvana_(band)",
+   "revisions": "https://en.wikipedia.org/wiki/Special:History/Nirvana_(band)",
+   "edit": "https://en.wikipedia.org/wiki/Nirvana_(band)?action=edit",
+   "talk": "https://en.wikipedia.org/wiki/Talk:Nirvana_(band)"
+  }
+ }
+}

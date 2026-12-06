@@ -1,0 +1,58 @@
+---
+import { getCollection, render } from 'astro:content';
+import { loadSite } from '../lib/data';
+import { artistHref, genreHref, musicianHref } from '../lib/links';
+
+interface Props {
+  /** Anecdote ids to show, in order. */
+  ids: string[];
+  heading?: string;
+}
+
+const { ids, heading = 'Anecdotes' } = Astro.props;
+const site = await loadSite();
+const entries = (await getCollection('anecdotes'))
+  .filter((e) => ids.includes(e.id))
+  .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+const rendered = await Promise.all(entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));
+---
+
+{
+  rendered.length > 0 && (
+    <section>
+      {heading && <h2>{heading}</h2>}
+      {rendered.map(({ entry, Content }) => (
+        <article class="anecdote" id={entry.id}>
+          <h3>
+            {entry.data.year && <span class="muted">{entry.data.year} · </span>}
+            {entry.data.title}
+          </h3>
+          <Content />
+          <footer>
+            {[
+              ...entry.data.genres.map((r) => ({ href: genreHref(r.id), name: site.genres.get(r.id)?.name })),
+              ...entry.data.artists.map((r) => ({ href: artistHref(r.id), name: site.artists.get(r.id)?.name })),
+              ...entry.data.musicians.map((r) => ({ href: musicianHref(r.id), name: site.musicians.get(r.id)?.name })),
+            ].map((link, i) => (
+              <>
+                {i > 0 && ', '}
+                <a href={link.href}>{link.name}</a>
+              </>
+            ))}
+            {entry.data.sources.length > 0 && (
+              <>
+                {' · Sources: '}
+                {entry.data.sources.map((s, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    <a href={s.url}>{s.title}</a>
+                  </>
+                ))}
+              </>
+            )}
+          </footer>
+        </article>
+      ))}
+    </section>
+  )
+}

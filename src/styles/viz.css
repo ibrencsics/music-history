@@ -1,0 +1,655 @@
+/* Styles for interactive figures. Loaded globally so React islands do not each ship CSS. */
+
+.viz-figure {
+  margin: 2rem 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.viz-figure-title {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.viz-figure-body {
+  display: grid;
+}
+
+.viz-figure-body.has-controls {
+  grid-template-columns: minmax(0, 1fr) 17rem;
+}
+
+.viz-figure-canvas {
+  min-width: 0;
+  padding: 0.75rem;
+}
+
+.viz-figure-controls {
+  border-left: 1px solid var(--border);
+  padding: 0.9rem;
+  background: var(--bg);
+}
+
+.viz-figure figcaption {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.viz-figure figcaption > :first-child {
+  margin-top: 0;
+}
+.viz-figure figcaption > :last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 760px) {
+  .viz-figure-body.has-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .viz-figure-controls {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+.viz-fallback {
+  display: grid;
+  place-items: center;
+  gap: 0.5rem;
+  min-height: 340px;
+  padding: 2rem 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.viz-fallback p {
+  margin: 0;
+}
+
+/* --- Controls ------------------------------------------------------------- */
+
+.controls-grid {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.controls label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+}
+
+.controls-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--text-muted);
+}
+
+.controls-name output {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.controls input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.controls select {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.8rem;
+  margin: 1.2rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+
+.stats dt {
+  color: var(--text-muted);
+}
+
+.stats dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Charts --------------------------------------------------------------- */
+
+.chart {
+  position: relative;
+  width: 100%;
+}
+
+.chart svg {
+  display: block;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.chart-stale {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.chart-grid line {
+  stroke: var(--border);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.chart-axis line {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+}
+
+.chart-axis text {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-family: var(--font-mono);
+}
+
+.chart-label {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+
+.chart-crosshair {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+
+.chart-tooltip {
+  position: absolute;
+  display: grid;
+  gap: 0.05rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chart-tooltip span {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-tooltip em {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+
+/* --- Shared controls -------------------------------------------------------- */
+
+.small {
+  font-size: 0.8rem;
+}
+
+.controls-fieldset {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.controls-fieldset legend {
+  margin-bottom: 0.3rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.check {
+  display: flex !important;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.check input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+.button-row {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0.5rem 0;
+  font-size: 0.82rem;
+}
+
+.focus-card {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  font-size: 0.8rem;
+}
+
+.focus-card p {
+  margin: 0;
+}
+
+.focus-card .chips a {
+  font-size: 0.72rem;
+}
+
+.zoomable {
+  cursor: grab;
+  user-select: none;
+}
+
+.zoomable:active {
+  cursor: grabbing;
+}
+
+.swatch-lg {
+  width: 0.55em;
+  height: 0.55em;
+  vertical-align: 0.12em;
+}
+
+.legend-line {
+  display: inline-block;
+  width: 1.4rem;
+  height: 0;
+  border-top: 2px solid var(--text-muted);
+}
+
+.legend-line.link-derived,
+.legend-line.link-parent {
+  border-color: var(--accent);
+}
+
+.legend-line.link-influence,
+.legend-line.link-artist-influence {
+  border-top-style: dotted;
+}
+
+.legend-line.link-plays {
+  border-top-width: 1px;
+  opacity: 0.6;
+}
+
+/* --- Timeline --------------------------------------------------------------- */
+
+.timeline-chart svg text {
+  font-family: var(--font-sans);
+}
+
+.timeline-genre {
+  cursor: pointer;
+  transition: opacity 0.12s;
+}
+
+.timeline-label {
+  fill: var(--text);
+  font-size: 11.5px;
+  paint-order: stroke;
+  stroke: var(--bg-subtle);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.timeline-edge {
+  fill: none;
+  stroke-width: 1.5;
+  transition: opacity 0.12s;
+  pointer-events: none;
+}
+
+.timeline-edge.edge-influence,
+.lineage-link.edge-influence {
+  stroke: var(--text-muted);
+  stroke-dasharray: 2 3;
+}
+
+/* --- Network ---------------------------------------------------------------- */
+
+.network-chart svg {
+  overflow: hidden;
+}
+
+.network-year line {
+  stroke: var(--border);
+  stroke-dasharray: 2 4;
+}
+
+.network-year text {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-family: var(--font-mono);
+}
+
+.network-link {
+  stroke: var(--text-muted);
+  stroke-width: 1.2;
+  transition: opacity 0.15s;
+}
+
+.network-link.link-plays {
+  stroke-width: 0.7;
+}
+
+.network-link.link-influence,
+.network-link.link-artist-influence {
+  stroke-dasharray: 2 3;
+}
+
+.network-node {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.network-node circle {
+  stroke: var(--bg-subtle);
+  stroke-width: 1.5;
+}
+
+.network-label {
+  fill: var(--text);
+  font-size: 10.5px;
+  paint-order: stroke;
+  stroke: var(--bg-subtle);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* --- Hierarchy -------------------------------------------------------------- */
+
+.sunburst-arc {
+  cursor: pointer;
+  stroke: var(--bg-subtle);
+  stroke-width: 0.5;
+  transition: fill-opacity 0.12s;
+}
+
+.sunburst-label {
+  fill: #111;
+  font-size: 10px;
+  pointer-events: none;
+}
+
+.sunburst-centre {
+  cursor: pointer;
+}
+
+.sunburst-centre circle {
+  fill: var(--bg);
+  stroke: var(--border);
+}
+
+.sunburst-centre-title {
+  fill: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.sunburst-centre-sub,
+.sunburst-open {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+
+.sunburst-open {
+  fill: var(--accent);
+}
+
+.tree-chart {
+  overflow: auto;
+  max-height: 80vh;
+}
+
+.tree-link {
+  fill: none;
+  stroke-width: 1.4;
+  opacity: 0.6;
+}
+
+.tree-label {
+  fill: var(--text);
+  font-size: 11.5px;
+  paint-order: stroke;
+  stroke: var(--bg-subtle);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.tree-node a:hover .tree-label {
+  fill: var(--accent);
+}
+
+/* --- Detail charts ---------------------------------------------------------- */
+
+.period-label {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+a .period-label:hover {
+  fill: var(--accent);
+}
+
+.period-bar.ongoing {
+  opacity: 0.85;
+}
+
+.period-highlight rect {
+  fill: var(--accent-soft);
+  opacity: 0.6;
+}
+
+.period-highlight text {
+  fill: var(--text-muted);
+  font-size: 10px;
+}
+
+.lineage-heading {
+  fill: var(--text-muted);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lineage-link {
+  fill: none;
+  stroke-width: 1.8;
+  opacity: 0.7;
+}
+
+.lineage-node rect {
+  fill: var(--bg);
+  stroke-width: 1.5;
+}
+
+.lineage-node.center rect {
+  stroke-width: 3;
+}
+
+.lineage-node text {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+.lineage-node.center text {
+  font-weight: 700;
+}
+
+.lineage-node:hover rect {
+  fill: var(--bg-inset);
+}
+
+.lineage-year {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-family: var(--font-mono);
+}
+
+.muted-text {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+
+/* --- Live data -------------------------------------------------------------- */
+
+.live-box {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.live-box h3,
+.mb-facts h3 {
+  margin: 0.4rem 0 0.2rem;
+}
+
+.live-box p {
+  margin: 0;
+}
+
+.live-box img {
+  width: 100%;
+  max-height: 14rem;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.mb-facts {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.cover-grid {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 1rem;
+}
+
+.cover-grid a {
+  display: grid;
+  gap: 0.2rem;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.cover-grid small {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.cover-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cover {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--bg-inset);
+}
+
+.cover-missing {
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  color: var(--text-muted);
+}
+
+/* --- Search ----------------------------------------------------------------- */
+
+.search-controls input[type='search'] {
+  width: 100%;
+  font-size: 1.05rem;
+  padding: 0.55rem 0.8rem;
+  margin: 1rem 0 0.3rem;
+}
+
+.search-results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.search-results li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.8rem;
+  align-items: start;
+}
+
+.search-results p {
+  margin: 0.1rem 0;
+  font-size: 0.88rem;
+}
+
+.kind-badge {
+  justify-self: start;
+  padding: 0.05rem 0.45rem;
+  border-radius: 4px;
+  background: var(--bg-inset);
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.kind-genre {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+a.plain {
+  font-weight: 400;
+}

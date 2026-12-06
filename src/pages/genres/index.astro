@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadSite } from '../../lib/data';
+import { timelineLanes } from '../../lib/graph/lineage';
+import { decadeOf, formatPeriod } from '../../lib/graph/periods';
+import { genreHref } from '../../lib/links';
+
+const { data, colors, artistCounts } = await loadSite();
+const lanes = timelineLanes(data.genres);
+const decades = [...new Set(data.genres.map((g) => decadeOf(g.period.start)))].sort((a, b) => a - b);
+const byDecade = decades.map((decade) => ({
+  decade,
+  genres: data.genres.filter((g) => decadeOf(g.period.start) === decade).sort((a, b) => (lanes.get(a.id) ?? 0) - (lanes.get(b.id) ?? 0)),
+}));
+---
+
+<BaseLayout title="Genres" description="All genres by the decade they emerged.">
+  <h1>Genres</h1>
+  <p class="lede">{data.genres.length} genres, grouped by the decade they emerged in.</p>
+  {
+    byDecade.map(({ decade, genres }) => (
+      <section>
+        <h2>{decade < 1950 ? `Before 1950 · ${decade}s` : `${decade}s`}</h2>
+        <ul class="card-list">
+          {genres.map((g) => (
+            <li class="card" style={`--card-accent: ${colors[g.id]}`}>
+              <a href={genreHref(g.id)}>{g.name}</a>
+              <span>{g.summary}</span>
+              <small>
+                {formatPeriod(g.period)} · {g.family} · {artistCounts[g.id] ?? 0} artists
+              </small>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</BaseLayout>

@@ -1,0 +1,188 @@
+---
+import { getCollection, render } from 'astro:content';
+import AnecdoteList from '../../components/AnecdoteList.astro';
+import Discography from '../../components/detail/Discography';
+import MusicBrainzFacts from '../../components/detail/MusicBrainzFacts';
+import WikipediaSummary from '../../components/detail/WikipediaSummary';
+import PeriodChart from '../../components/viz/PeriodChart';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadSite } from '../../lib/data';
+import { formatPeriod, formatPeriods } from '../../lib/graph/periods';
+import { anecdotesAbout, influencedArtists } from '../../lib/graph/relations';
+import { musicbrainzUrl } from '../../lib/musicbrainz/client';
+import { artistHref, genreHref, musicianHref } from '../../lib/links';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('artists');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const site = await loadSite();
+const { data, colors } = site;
+const artist = site.artists.get(entry.id)!;
+const color = colors[artist.genres[0]!]!;
+
+const influences = artist.influencedBy.map((id) => site.artists.get(id)!);
+const influenced = influencedArtists(data, artist.id);
+const anecdotes = anecdotesAbout(data, 'artist', artist.id).map((a) => a.id);
+const hasBody = Boolean(entry.body?.trim());
+
+// One row per musician, merging multiple stints; other bands show where members came from or went.
+const memberIds = [...new Set(artist.members.map((m) => m.musician))];
+const memberRows = memberIds.map((id) => {
+  const stints = artist.members.filter((m) => m.musician === id);
+  return {
+    id,
+    label: site.musicians.get(id)!.name,
+    href: musicianHref(id),
+    color,
+    bars: stints.map((s) => ({ start: s.start, end: s.end, label: s.roles.join(', ') })),
+  };
+});
+const connected = memberIds.flatMap((id) =>
+  data.artists
+    .filter((a) => a.id !== artist.id && a.members.some((m) => m.musician === id))
+    .map((a) => ({ musician: site.musicians.get(id)!, band: a })),
+);
+const domainStart = Math.min(...artist.active.map((p) => p.start), ...artist.members.map((m) => m.start)) - 1;
+---
+
+<BaseLayout title={artist.name} description={artist.summary}>
+  <p class="eyebrow">
+    {[artist.kind === 'band' ? 'Band' : 'Solo artist', [artist.city, artist.country].filter(Boolean).join(', '), formatPeriods(artist.active)].join(' · ')}
+  </p>
+  <h1>{artist.name}</h1>
+  <p class="lede">{artist.summary}</p>
+  <ul class="chips">
+    {
+      artist.genres.map((id) => (
+        <li>
+          <a href={genreHref(id)}>
+            <span class="swatch" style={`background:${colors[id]}`} />
+            {site.genres.get(id)?.name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="entity-grid">
+    <div>
+      {
+        hasBody && (
+          <section class="prose">
+            <h2>History</h2>
+            <Content />
+          </section>
+        )
+      }
+
+      {
+        memberRows.length > 0 && (
+          <section>
+            <h2>Members over time</h2>
+            <PeriodChart
+              client:visible
+              rows={memberRows}
+              domain={[domainStart, Math.max(...artist.active.map((p) => p.end ?? 2026), ...artist.members.map((m) => m.end ?? 2026)) + 1]}
+              highlight={{ start: artist.active[0]!.start, end: artist.active.at(-1)!.end, label: 'active' }}
+              labelWidth={150}
+            />
+            {connected.length > 0 && (
+              <p class="small">
+                Members also played in:{' '}
+                {connected.map(({ musician, band }, i) => (
+                  <>
+                    {i > 0 && '; '}
+                    <a href={musicianHref(musician.id)}>{musician.name}</a> → <a href={artistHref(band.id)}>{band.name}</a>
+                  </>
+                ))}
+              </p>
+            )}
+          </section>
+        )
+      }
+
+      {
+        artist.musicbrainzId && (
+          <section>
+            <h2>Discography</h2>
+            <Discography client:visible mbid={artist.musicbrainzId} active={artist.active} color={color} />
+          </section>
+        )
+      }
+
+      {
+        (influences.length > 0 || influenced.length > 0) && (
+          <section>
+            <h2>Influences</h2>
+            <div class="columns">
+              {influences.length > 0 && (
+                <section>
+                  <h3>Influenced by</h3>
+                  <ul class="entity-list">
+                    {influences.map((a) => (
+                      <li>
+                        <a href={artistHref(a.id)}>{a.name}</a>
+                        <small>{formatPeriod(a.active[0]!)}</small>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {influenced.length > 0 && (
+                <section>
+                  <h3>Influenced</h3>
+                  <ul class="entity-list">
+                    {influenced.map((a) => (
+                      <li>
+                        <a href={artistHref(a.id)}>{a.name}</a>
+                        <small>{formatPeriod(a.active[0]!)}</small>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
+          </section>
+        )
+      }
+
+      <AnecdoteList ids={anecdotes} />
+    </div>
+
+    <aside class="aside-box">
+      <dl class="facts">
+        <dt>Active</dt>
+        <dd>{formatPeriods(artist.active)}</dd>
+        <dt>Origin</dt>
+        <dd>{[artist.city, artist.country].filter(Boolean).join(', ')}</dd>
+        <dt>Genres</dt>
+        <dd>
+          {
+            artist.genres.map((id, i) => (
+              <>
+                {i > 0 && ', '}
+                <a href={genreHref(id)}>{site.genres.get(id)?.name}</a>
+              </>
+            ))
+          }
+        </dd>
+        {
+          artist.musicbrainzId && (
+            <>
+              <dt>Links</dt>
+              <dd>
+                <a href={musicbrainzUrl('artist', artist.musicbrainzId)}>MusicBrainz</a>
+              </dd>
+            </>
+          )
+        }
+      </dl>
+      {artist.musicbrainzId && <MusicBrainzFacts client:visible mbid={artist.musicbrainzId} color={color} showMembers={memberRows.length === 0 && artist.kind === 'band'} />}
+      {artist.wikipedia && <WikipediaSummary client:visible title={artist.wikipedia} />}
+    </aside>
+  </div>
+</BaseLayout>

@@ -1,0 +1,52 @@
+---
+import '../styles/global.css';
+import '../styles/viz.css';
+import { href, views } from '../lib/links';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Wider content area for full-bleed visualisations. */
+  wide?: boolean;
+}
+
+const { title, description, wide = false } = Astro.props;
+const siteName = 'music history';
+const current = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+    <title>{title === siteName ? title : `${title} · ${siteName}`}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a href={href('/')} class="brand">music history</a>
+      <nav class="site-nav">
+        {
+          views.map((view) => (
+            <a href={href(view.path)} aria-current={current.startsWith(href(view.path)) ? 'page' : undefined}>
+              {view.title}
+            </a>
+          ))
+        }
+      </nav>
+      <form class="site-search" action={href('search/')} method="get" role="search">
+        <input type="search" name="q" placeholder="Search…" aria-label="Search genres, artists, musicians" />
+      </form>
+    </header>
+    <main class={wide ? 'page page-wide' : 'page'}>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      Curated content in this repository; live details from <a href="https://musicbrainz.org/">MusicBrainz</a>,{' '}
+      <a href="https://en.wikipedia.org/">Wikipedia</a> and the <a href="https://coverartarchive.org/">Cover Art Archive</a>.
+    </footer>
+  </body>
+</html>

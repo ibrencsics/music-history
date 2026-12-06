@@ -1,0 +1,17 @@
+---
+import AnecdoteList from '../../components/AnecdoteList.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadSite } from '../../lib/data';
+
+const { data } = await loadSite();
+const ids = [...data.anecdotes].sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity)).map((a) => a.id);
+---
+
+<BaseLayout title="Anecdotes" description="Stories and moments from rock history.">
+  <h1>Anecdotes</h1>
+  <p class="lede">
+    Stories behind the history, in chronological order. Add your own as Markdown files in <code>src/content/anecdotes/</code> and link
+    them to genres, artists and musicians.
+  </p>
+  <AnecdoteList ids={ids} heading="" />
+</BaseLayout>

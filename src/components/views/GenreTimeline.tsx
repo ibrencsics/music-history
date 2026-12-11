@@ -2,7 +2,7 @@ import { scaleLinear } from 'd3-scale';
 import { select } from 'd3-selection';
 import { zoom as d3Zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ancestors, descendants, lineageEdges, primaryPredecessor, timelineLanes } from '@/lib/graph/lineage';
+import { lineageEdges, primaryPredecessor, timelineLanes } from '@/lib/graph/lineage';
 import { CURRENT_YEAR, formatPeriod, periodEnd } from '@/lib/graph/periods';
 import type { Family, Genre } from '@/lib/graph/types';
 import { genreHref } from '@/lib/links';
@@ -76,8 +76,14 @@ export default function GenreTimeline({ genres, colors, artistCounts, initialDom
   const focus = hovered ?? pinned;
   const highlighted = useMemo(() => {
     if (!focus) return null;
-    return new Set([focus, ...ancestors(edges, focus), ...descendants(edges, focus)]);
-  }, [focus, edges]);
+    const connected = new Set([focus]);
+    edges.forEach((e) => {
+      if (e.kind === 'influence' && !showInfluences) return;
+      if (e.source === focus) connected.add(e.target);
+      if (e.target === focus) connected.add(e.source);
+    });
+    return connected;
+  }, [focus, edges, showInfluences]);
 
   const laneY = (id: string) => MARGIN.top + (lanes.get(id) ?? 0) * LANE + LANE / 2;
   const ticks = x.ticks(Math.max(2, Math.floor(innerWidth / 70)));
@@ -184,7 +190,7 @@ export default function GenreTimeline({ genres, colors, artistCounts, initialDom
                     .filter((e) => {
                       if (e.kind === 'influence' && !showInfluences) return false;
                       // Without a focus, only main origins are drawn; the lane order already implies them.
-                      if (highlighted) return highlighted.has(e.source) && highlighted.has(e.target);
+                      if (highlighted) return e.source === focus || e.target === focus;
                       return allEdges || primaryPredecessor(byId.get(e.target)!) === e.source;
                     })
                     .map((e) => {
@@ -194,7 +200,7 @@ export default function GenreTimeline({ genres, colors, artistCounts, initialDom
                       const y0 = laneY(source.id);
                       const y1 = laneY(target.id);
                       const bend = Math.min(40, Math.abs(y1 - y0) / 2 + 8);
-                      const active = !highlighted || (highlighted.has(e.source) && highlighted.has(e.target));
+                      const active = !highlighted || e.source === focus || e.target === focus;
                       return (
                         <path
                           key={`${e.source}-${e.target}`}

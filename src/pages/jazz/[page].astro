@@ -1,0 +1,10 @@
+---
+import JazzPage from '../../components/jazz/JazzPage.astro';
+import { jazzPages } from '../../lib/jazz/pages';
+
+export function getStaticPaths() {
+  return jazzPages.map((page) => ({ params: { page }, props: { page } }));
+}
+const { page } = Astro.props;
+---
+<JazzPage page={page} />

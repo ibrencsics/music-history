@@ -13,13 +13,14 @@ import { musicbrainzUrl } from '../../lib/musicbrainz/client';
 import { artistHref, genreHref, musicianHref } from '../../lib/links';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('artists');
+  const entries = [...await getCollection('artists'), ...await getCollection('jazzArtists')];
   return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
-const site = await loadSite();
+const style = entry.collection === 'jazzArtists' ? 'jazz' : 'rock';
+const site = await loadSite(style);
 const { data, colors } = site;
 const artist = site.artists.get(entry.id)!;
 const color = colors[artist.genres[0]!]!;
@@ -49,7 +50,7 @@ const connected = memberIds.flatMap((id) =>
 const domainStart = Math.min(...artist.active.map((p) => p.start), ...artist.members.map((m) => m.start)) - 1;
 ---
 
-<BaseLayout title={artist.name} description={artist.summary}>
+<BaseLayout title={artist.name} description={artist.summary} style={style}>
   <p class="eyebrow">
     {[artist.kind === 'band' ? 'Band' : 'Solo artist', [artist.city, artist.country].filter(Boolean).join(', '), formatPeriods(artist.active)].join(' · ')}
   </p>
@@ -150,7 +151,7 @@ const domainStart = Math.min(...artist.active.map((p) => p.start), ...artist.mem
         )
       }
 
-      <AnecdoteList ids={anecdotes} />
+      <AnecdoteList ids={anecdotes} style={style} />
     </div>
 
     <aside class="aside-box">

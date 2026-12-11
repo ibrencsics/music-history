@@ -1,8 +1,8 @@
 ---
-import SearchApp from '../components/search/SearchApp';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSite } from '../lib/data';
-import { buildSearchIndex } from '../lib/graph/search';
+import SearchApp from '@/components/search/SearchApp';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSite } from '@/lib/data';
+import { buildSearchIndex } from '@/lib/graph/search';
 
 const { data, colors } = await loadSite();
 const index = buildSearchIndex(data);

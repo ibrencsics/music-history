@@ -22,6 +22,8 @@ import Figure from '../viz/Figure';
 export interface GenreNetworkProps {
   network: Network;
   colors: Record<string, string>;
+  startYear?: number;
+  replayYear?: number;
 }
 
 type SimNode = NetworkNode & SimulationNodeDatum;
@@ -40,7 +42,7 @@ const LINK_KINDS: { kind: NetworkLinkKind; label: string }[] = [
 
 const radius = (n: NetworkNode) => (n.kind === 'genre' ? 5 + Math.sqrt(n.weight) * 2.2 : 2.5 + n.weight * 0.9);
 
-export default function GenreNetwork({ network, colors }: GenreNetworkProps) {
+export default function GenreNetwork({ network, colors, startYear = MIN_YEAR + 30, replayYear = 1950 }: GenreNetworkProps) {
   const { ref, width } = useElementWidth<HTMLDivElement>();
   const svgRef = useRef<SVGSVGElement>(null);
   const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
@@ -70,7 +72,7 @@ export default function GenreNetwork({ network, colors }: GenreNetworkProps) {
     [network, kinds, nodeIds],
   );
 
-  const timeX = useMemo(() => scaleLinear().domain([MIN_YEAR + 30, CURRENT_YEAR]).range([60, Math.max(width, 400) - 60]).clamp(true), [width]);
+  const timeX = useMemo(() => scaleLinear().domain([startYear, CURRENT_YEAR]).range([60, Math.max(width, 400) - 60]).clamp(true), [width, startYear]);
 
   // (Re)start the simulation when the node or link set changes; positions update on each tick.
   useEffect(() => {
@@ -180,13 +182,13 @@ export default function GenreNetwork({ network, colors }: GenreNetworkProps) {
         <span className="controls-name">
           History up to <output>{year}</output>
         </span>
-        <input type="range" min={MIN_YEAR + 30} max={CURRENT_YEAR} value={year} onChange={(e) => setYear(Number(e.target.value))} />
+        <input type="range" min={startYear} max={CURRENT_YEAR} value={year} onChange={(e) => setYear(Number(e.target.value))} />
       </label>
       <div className="button-row">
         <button
           type="button"
           onClick={() => {
-            if (!playing && year >= CURRENT_YEAR) setYear(1950);
+            if (!playing && year >= CURRENT_YEAR) setYear(replayYear);
             setPlaying(!playing);
           }}
         >

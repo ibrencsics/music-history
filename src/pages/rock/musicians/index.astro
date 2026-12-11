@@ -1,8 +1,8 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { loadSite } from '../../lib/data';
-import { membershipsOf } from '../../lib/graph/relations';
-import { artistHref, musicianHref } from '../../lib/links';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSite } from '@/lib/data';
+import { membershipsOf } from '@/lib/graph/relations';
+import { artistHref, musicianHref } from '@/lib/links';
 
 const { data } = await loadSite();
 const surname = (name: string) => name.split(' ').at(-1)!;

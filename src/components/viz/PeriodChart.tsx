@@ -1,6 +1,6 @@
 import { scaleLinear } from 'd3-scale';
-import { useState } from 'react';
-import { CURRENT_YEAR, formatPeriod } from '@/lib/graph/periods';
+import { useId, useState } from 'react';
+import { CURRENT_YEAR, clipPeriod, formatPeriod } from '@/lib/graph/periods';
 import { useElementWidth } from '@/lib/viz/useElementWidth';
 
 export interface PeriodBar {
@@ -36,6 +36,7 @@ const BOTTOM = 8;
 /** Gantt-style chart of periods per row: band members over time, a genre's artists, a musician's bands. */
 export default function PeriodChart({ rows, domain, highlight, labelWidth = 170 }: PeriodChartProps) {
   const { ref, width } = useElementWidth<HTMLDivElement>();
+  const highlightClipId = useId();
   const [hover, setHover] = useState<{ row: PeriodRow; bar: PeriodBar; x: number; y: number } | null>(null);
 
   const starts = rows.flatMap((r) => r.bars.map((b) => b.start));
@@ -44,18 +45,28 @@ export default function PeriodChart({ rows, domain, highlight, labelWidth = 170 
   const label = Math.min(labelWidth, width * 0.4);
   const x = scaleLinear()
     .domain([from, to])
-    .range([label + 8, Math.max(width - 12, label + 60)]);
+    .range([label + 8, Math.max(width - 12, label + 8)]);
   const height = TOP + rows.length * ROW + BOTTOM;
   const ticks = x.ticks(Math.max(2, Math.floor((width - label) / 60))).filter(Number.isInteger);
+  const visibleHighlight = highlight && clipPeriod(highlight, from, to);
+  const plotStart = x(from);
+  const plotEnd = x(to);
+  const highlightStart = visibleHighlight && Math.min(x(visibleHighlight.start), Math.max(plotStart, plotEnd - 1));
+  const highlightWidth = visibleHighlight && highlightStart !== undefined
+    ? Math.min(Math.max(x(visibleHighlight.end) - highlightStart, 1), plotEnd - highlightStart)
+    : 0;
 
   return (
     <div ref={ref} className="chart period-chart">
       {width > 0 && (
         <svg width={width} height={height} role="img" aria-label="Timeline of periods">
-          {highlight && (
-            <g className="period-highlight">
-              <rect x={x(highlight.start)} y={TOP - 4} width={Math.max(x(highlight.end ?? CURRENT_YEAR) - x(highlight.start), 1)} height={rows.length * ROW + 4} />
-              <text x={x(highlight.start) + 4} y={TOP + rows.length * ROW + BOTTOM - 1}>
+          {highlight && visibleHighlight && highlightStart !== undefined && (
+            <g className="period-highlight" clipPath={`url(#${highlightClipId})`}>
+              <clipPath id={highlightClipId}>
+                <rect x={plotStart} y={0} width={plotEnd - plotStart} height={height} />
+              </clipPath>
+              <rect x={highlightStart} y={TOP - 4} width={highlightWidth} height={rows.length * ROW + 4} />
+              <text x={highlightStart + 4} y={TOP + rows.length * ROW + BOTTOM - 1}>
                 {highlight.label}
               </text>
             </g>

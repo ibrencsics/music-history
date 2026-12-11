@@ -2,17 +2,21 @@
 import '../styles/global.css';
 import '../styles/viz.css';
 import { href, views } from '../lib/links';
+import { styles } from '../lib/styles';
+import type { Style } from '../lib/data';
 
 interface Props {
   title: string;
   description?: string;
   /** Wider content area for full-bleed visualisations. */
   wide?: boolean;
+  style?: Style | null;
 }
 
-const { title, description, wide = false } = Astro.props;
+const { title, description, wide = false, style = 'rock' } = Astro.props;
 const siteName = 'music history';
 const current = Astro.url.pathname;
+const sectionPath = (path: string) => `${style}/${path}`;
 ---
 
 <!doctype html>
@@ -28,18 +32,23 @@ const current = Astro.url.pathname;
   <body>
     <header class="site-header">
       <a href={href('/')} class="brand">music history</a>
-      <nav class="site-nav">
-        {
-          views.map((view) => (
-            <a href={href(view.path)} aria-current={current.startsWith(href(view.path)) ? 'page' : undefined}>
+      <nav class="style-nav" aria-label="Music styles">
+        {styles.map((item) => item.available ? (
+          <a href={href(item.path)} aria-current={style === item.id ? 'page' : undefined}>{item.title}</a>
+        ) : <span title="Coming soon">{item.title} <small>soon</small></span>)}
+      </nav>
+      {style && <>
+        <nav class="site-nav" aria-label={`${style === 'jazz' ? 'Jazz' : 'Rock and Metal'} views`}>
+          {views.map((view) => (
+            <a href={href(sectionPath(view.path))} aria-current={current.startsWith(href(sectionPath(view.path))) || (['genres/', 'artists/', 'musicians/'].includes(view.path) && current.startsWith(href(view.path))) ? 'page' : undefined}>
               {view.title}
             </a>
-          ))
-        }
-      </nav>
-      <form class="site-search" action={href('search/')} method="get" role="search">
-        <input type="search" name="q" placeholder="Search…" aria-label="Search genres, artists, musicians" />
-      </form>
+          ))}
+        </nav>
+        <form class="site-search" action={href(sectionPath('search/'))} method="get" role="search">
+          <input type="search" name="q" placeholder="Search…" aria-label="Search genres, artists, musicians" />
+        </form>
+      </>}
     </header>
     <main class={wide ? 'page page-wide' : 'page'}>
       <slot />

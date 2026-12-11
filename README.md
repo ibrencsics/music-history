@@ -1,6 +1,6 @@
 # music history
 
-An interactive history of popular music, starting with **rock**: how genres developed from one another, who
+An interactive history of popular music, exploring **Rock/Metal** and **Jazz** separately: how genres developed from one another, who
 shaped them, and how bands and musicians connect. Static site, no backend.
 
 **[View the live site](https://ibrencsics.github.io/music-history/)**
@@ -16,8 +16,17 @@ shaped them, and how bands and musicians connect. Static site, no backend.
 ## Data
 
 Curated content lives in [`src/content/`](src/content) as Markdown files with YAML front matter, one file per entity.
+Rock/Metal and its historical roots live in [`src/content/rock/`](src/content/rock); Jazz has its own independent
+collections in [`src/content/jazz/`](src/content/jazz). Each style contains the folders listed below, and Jazz
+references point only to other Jazz entries.
+Jazz ids must begin with `jazz-` and must not collide with a Rock/Metal id of the same entity kind, because detail
+page routes are shared. The build checks these constraints.
 The file name is the id used to link entities to each other. Schemas are in
 [`src/content.config.ts`](src/content.config.ts).
+
+Style-specific overview pages live in [`src/pages/rock/`](src/pages/rock) and [`src/pages/jazz/`](src/pages/jazz),
+with supporting style-specific logic in [`src/lib/rock/`](src/lib/rock) and [`src/lib/jazz/`](src/lib/jazz).
+Shared graph logic and entity detail pages remain outside the style folders. Rock/Metal overview URLs use `/rock/`.
 
 | Folder       | Front matter                                                                                     | Body                 |
 | ------------ | ------------------------------------------------------------------------------------------------ | -------------------- |
@@ -36,8 +45,8 @@ Band memberships are recorded on the artist (`members: [{ musician, roles, start
 musician pages derive their bands from them. The build fails on unknown ids or lineage cycles
 ([`src/lib/graph/validate.ts`](src/lib/graph/validate.ts)).
 
-To add another family (metal, pop, jazz, classical…), add genre files with that `family` and link them to existing
-genres; the views pick them up automatically.
+Blues, Pop, Techno and Classical are listed as forthcoming; their datasets and views have not yet been curated.
+The Jazz collections, page routes and navigation provide a starting point for adding another independent major style.
 
 ### Live data
 

@@ -18,39 +18,39 @@ const common = {
   sources: z.array(source).default([]),
 };
 
-const genres = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/genres' }),
+const genreCollection = (base: string, collection: 'genres' | 'jazzGenres') => defineCollection({
+  loader: glob({ pattern: '**/*.md', base }),
   schema: z.object({
     ...common,
     family: z.enum(FAMILIES),
     /** Subgenre-of hierarchy; the first parent is used for trees. */
-    parents: z.array(reference('genres')).default([]),
+    parents: z.array(reference(collection)).default([]),
     /** Genres this one developed out of (lineage over time). */
-    derivedFrom: z.array(reference('genres')).default([]),
+    derivedFrom: z.array(reference(collection)).default([]),
     /** Looser stylistic influences. */
-    influencedBy: z.array(reference('genres')).default([]),
+    influencedBy: z.array(reference(collection)).default([]),
     period,
     origin: z.array(z.string()).default([]),
   }),
 });
 
-const artists = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/artists' }),
+const artistCollection = (base: string, genres: 'genres' | 'jazzGenres', artists: 'artists' | 'jazzArtists', musicians: 'musicians' | 'jazzMusicians') => defineCollection({
+  loader: glob({ pattern: '**/*.md', base }),
   schema: z.object({
     ...common,
     kind: z.enum(['band', 'solo']),
     /** First genre is the primary one. */
-    genres: z.array(reference('genres')).min(1),
+    genres: z.array(reference(genres)).min(1),
     active: z.array(period).min(1),
     country: z.string(),
     city: z.string().optional(),
     /** 1–5, how central the artist is to its genres; drives sizing and ordering. */
     importance: z.number().int().min(1).max(5).default(3),
-    influencedBy: z.array(reference('artists')).default([]),
+    influencedBy: z.array(reference(artists)).default([]),
     members: z
       .array(
         z.object({
-          musician: reference('musicians'),
+          musician: reference(musicians),
           roles: z.array(z.string()).min(1),
           start: year,
           end: year.optional(),
@@ -61,8 +61,8 @@ const artists = defineCollection({
   }),
 });
 
-const musicians = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/musicians' }),
+const musicianCollection = (base: string) => defineCollection({
+  loader: glob({ pattern: '**/*.md', base }),
   schema: z.object({
     ...common,
     born: year.optional(),
@@ -72,16 +72,25 @@ const musicians = defineCollection({
   }),
 });
 
-const anecdotes = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/anecdotes' }),
+const anecdoteCollection = (base: string, genres: 'genres' | 'jazzGenres', artists: 'artists' | 'jazzArtists', musicians: 'musicians' | 'jazzMusicians') => defineCollection({
+  loader: glob({ pattern: '**/*.md', base }),
   schema: z.object({
     title: z.string(),
     year: year.optional(),
-    genres: z.array(reference('genres')).default([]),
-    artists: z.array(reference('artists')).default([]),
-    musicians: z.array(reference('musicians')).default([]),
+    genres: z.array(reference(genres)).default([]),
+    artists: z.array(reference(artists)).default([]),
+    musicians: z.array(reference(musicians)).default([]),
     sources: z.array(source).default([]),
   }),
 });
 
-export const collections = { genres, artists, musicians, anecdotes };
+export const collections = {
+  genres: genreCollection('./src/content/rock/genres', 'genres'),
+  artists: artistCollection('./src/content/rock/artists', 'genres', 'artists', 'musicians'),
+  musicians: musicianCollection('./src/content/rock/musicians'),
+  anecdotes: anecdoteCollection('./src/content/rock/anecdotes', 'genres', 'artists', 'musicians'),
+  jazzGenres: genreCollection('./src/content/jazz/genres', 'jazzGenres'),
+  jazzArtists: artistCollection('./src/content/jazz/artists', 'jazzGenres', 'jazzArtists', 'jazzMusicians'),
+  jazzMusicians: musicianCollection('./src/content/jazz/musicians'),
+  jazzAnecdotes: anecdoteCollection('./src/content/jazz/anecdotes', 'jazzGenres', 'jazzArtists', 'jazzMusicians'),
+};

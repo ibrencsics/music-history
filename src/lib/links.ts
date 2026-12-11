@@ -11,8 +11,8 @@ const SECTIONS: Record<EntityKind, string> = {
 };
 
 /** Detail page of an entity; anecdotes live on one page and are linked by anchor. */
-export const entityHref = (kind: EntityKind, id: string) =>
-  kind === 'anecdote' ? href(`anecdotes/#${id}`) : href(`${SECTIONS[kind]}/${id}/`);
+export const entityHref = (kind: EntityKind, id: string, style: 'rock' | 'jazz' = 'rock') =>
+  kind === 'anecdote' ? href(`${style}/anecdotes/#${id}`) : href(`${SECTIONS[kind]}/${id}/`);
 
 export const genreHref = (id: string) => entityHref('genre', id);
 export const artistHref = (id: string) => entityHref('artist', id);
@@ -32,5 +32,5 @@ export const views: NavItem[] = [
   { path: 'genres/', title: 'Genres', summary: 'Every genre with its period, origins and key artists.' },
   { path: 'artists/', title: 'Artists', summary: 'Bands and solo artists by genre and decade.' },
   { path: 'musicians/', title: 'Musicians', summary: 'The people behind the bands and how they moved between them.' },
-  { path: 'anecdotes/', title: 'Anecdotes', summary: 'Stories and moments from rock history.' },
+  { path: 'anecdotes/', title: 'Anecdotes', summary: 'Stories and moments from music history.' },
 ];

@@ -1,8 +1,8 @@
 ---
-import GenreHierarchy from '../components/views/GenreHierarchy';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSite } from '../lib/data';
-import { hierarchyForest } from '../lib/graph/lineage';
+import GenreHierarchy from '@/components/views/GenreHierarchy';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSite } from '@/lib/data';
+import { hierarchyForest } from '@/lib/graph/lineage';
 
 const { data, colors, artistCounts } = await loadSite();
 const forest = hierarchyForest(data.genres);

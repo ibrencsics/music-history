@@ -1,0 +1,80 @@
+---
+import AnecdoteList from '../AnecdoteList.astro';
+import SearchApp from '../search/SearchApp';
+import GenreHierarchy from '../views/GenreHierarchy';
+import GenreNetwork from '../views/GenreNetwork';
+import GenreTimeline from '../views/GenreTimeline';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadSite } from '../../lib/data';
+import { hierarchyForest } from '../../lib/graph/lineage';
+import { buildNetwork } from '../../lib/graph/network';
+import { CURRENT_YEAR, formatPeriod, formatPeriods } from '../../lib/graph/periods';
+import { membershipsOf } from '../../lib/graph/relations';
+import { buildSearchIndex } from '../../lib/graph/search';
+import type { JazzPage } from '../../lib/jazz/pages';
+import { artistHref, genreHref, href, musicianHref, views } from '../../lib/links';
+
+interface Props { page: JazzPage }
+const { page } = Astro.props;
+const { data, colors, artistCounts } = await loadSite('jazz');
+const title = page === 'home' ? 'Jazz' : views.find((v) => v.path === `${page}/`)?.title ?? 'Search';
+const index = page === 'search' ? buildSearchIndex(data) : [];
+const keyedColors: Record<string, string> = {
+  ...Object.fromEntries(data.genres.map((g) => [`genre:${g.id}`, colors[g.id]!])),
+  ...Object.fromEntries(data.artists.map((a) => [`artist:${a.id}`, colors[a.genres[0]!]!])),
+};
+---
+<BaseLayout title={title} description="Explore the history of jazz." style="jazz" wide={['timeline', 'network', 'hierarchy'].includes(page)}>
+  {page === 'home' && <>
+    <p class="eyebrow">Explore · Jazz</p>
+    <h1>Jazz: a history of improvisation and reinvention</h1>
+    <p class="lede">From New Orleans ensembles to swing, bebop and electric fusion, explore the musicians and ideas that transformed jazz.</p>
+    <div class="stats-row">
+      <div><strong>{data.genres.length}</strong> genres</div>
+      <div><strong>{data.artists.length}</strong> artists</div>
+      <div><strong>{data.musicians.length}</strong> musicians</div>
+      <div><strong>{data.anecdotes.length}</strong> anecdotes</div>
+    </div>
+    <ul class="card-list">
+      {views.map((view) => <li class="card"><a href={href(`jazz/${view.path}`)}>{view.title}</a><span>{view.summary}</span></li>)}
+    </ul>
+  </>}
+  {page === 'timeline' && <>
+    <h1>Jazz timeline</h1>
+    <p class="lede">Trace the emergence and evolution of jazz styles. Select a genre to explore its connections.</p>
+    <GenreTimeline client:load genres={data.genres} colors={colors} artistCounts={artistCounts} initialDomain={[1900, CURRENT_YEAR + 2]} />
+  </>}
+  {page === 'network' && <>
+    <h1>Jazz influence network</h1>
+    <p class="lede">Explore the connections between jazz styles and artists, or play the history year by year.</p>
+    <GenreNetwork client:only="react" network={buildNetwork(data)} colors={colors} startYear={1900} replayYear={1900} />
+  </>}
+  {page === 'hierarchy' && <>
+    <h1>Jazz hierarchy</h1>
+    <p class="lede">Explore the relationships between jazz genres and subgenres.</p>
+    <GenreHierarchy client:load forest={hierarchyForest(data.genres)} colors={colors} artistCounts={artistCounts} />
+  </>}
+  {page === 'genres' && <>
+    <h1>Jazz genres</h1><p class="lede">{data.genres.length} genres, ordered by when they emerged.</p>
+    <ul class="card-list">{[...data.genres].sort((a, b) => a.period.start - b.period.start).map((g) =>
+      <li class="card" style={`--card-accent: ${colors[g.id]}`}><a href={genreHref(g.id)}>{g.name}</a><span>{g.summary}</span><small>{formatPeriod(g.period)} · {artistCounts[g.id] ?? 0} artists</small></li>
+    )}</ul>
+  </>}
+  {page === 'artists' && <>
+    <h1>Jazz artists</h1><p class="lede">Bands and solo artists who shaped the music.</p>
+    <ul class="card-list">{[...data.artists].sort((a, b) => a.name.localeCompare(b.name)).map((a) =>
+      <li class="card" style={`--card-accent: ${colors[a.genres[0]!]}`}><a href={artistHref(a.id)}>{a.name}</a><span>{a.summary}</span><small>{formatPeriods(a.active)} · {a.country}</small></li>
+    )}</ul>
+  </>}
+  {page === 'musicians' && <>
+    <h1>Jazz musicians</h1><p class="lede">The people behind the music.</p>
+    <ul class="card-list">{[...data.musicians].sort((a, b) => a.name.localeCompare(b.name)).map((m) =>
+      <li class="card"><a href={musicianHref(m.id)}>{m.name}</a><span>{m.summary}</span><small>{m.instruments.join(', ')} · {membershipsOf(data, m.id).map((x) => x.artist.name).join(', ')}</small></li>
+    )}</ul>
+  </>}
+  {page === 'anecdotes' && <>
+    <h1>Jazz anecdotes</h1><p class="lede">Stories behind the history, in chronological order.</p>
+    <AnecdoteList style="jazz" ids={[...data.anecdotes].sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity)).map((a) => a.id)} heading="" />
+  </>}
+  {page === 'search' && <><h1>Search Jazz</h1><SearchApp client:load index={index} colors={keyedColors} style="jazz" /></>}
+</BaseLayout>

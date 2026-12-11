@@ -1,7 +1,7 @@
 ---
-import GenreTimeline from '../components/views/GenreTimeline';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSite } from '../lib/data';
+import GenreTimeline from '@/components/views/GenreTimeline';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSite } from '@/lib/data';
 
 const { data, colors, artistCounts } = await loadSite();
 ---

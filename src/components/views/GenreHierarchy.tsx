@@ -45,7 +45,7 @@ export default function GenreHierarchy({ forest, colors, artistCounts }: GenreHi
     <Figure
       title="Genre hierarchy"
       controls={controls}
-      caption={<p>The subgenre hierarchy uses each genre's first parent. Roots are the broad families (rock, blues, folk, metal…).</p>}
+      caption={<p>The subgenre hierarchy uses each genre's first parent. Roots are the broadest genres in this collection.</p>}
     >
       {mode === 'sunburst' ? (
         <Sunburst root={root} color={color} artistCounts={artistCounts} />

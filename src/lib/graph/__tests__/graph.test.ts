@@ -9,11 +9,25 @@ import {
   timelineLanes,
 } from '../lineage';
 import { buildNetwork, neighbourhood, nodeId } from '../network';
-import { decadesOf, formatPeriod } from '../periods';
+import { clipPeriod, decadesOf, formatPeriod } from '../periods';
 import { anecdotesAbout, artistsOfGenre, membershipsOf } from '../relations';
 import { buildSearchIndex, search } from '../search';
 import { validateData } from '../validate';
 import { fixture } from './fixture';
+
+describe('clipping periods', () => {
+  it('limits ongoing and partially visible periods to the displayed years', () => {
+    expect(clipPeriod({ start: 1940 }, 1936, 1956)).toEqual({ start: 1940, end: 1956 });
+    expect(clipPeriod({ start: 1900, end: 1940 }, 1936, 1956)).toEqual({ start: 1936, end: 1940 });
+    expect(clipPeriod({ start: 1900, end: 2000 }, 1936, 1956)).toEqual({ start: 1936, end: 1956 });
+  });
+
+  it('omits periods outside the range but keeps periods touching its edge', () => {
+    expect(clipPeriod({ start: 1900, end: 1935 }, 1936, 1956)).toBeUndefined();
+    expect(clipPeriod({ start: 1957, end: 1960 }, 1936, 1956)).toBeUndefined();
+    expect(clipPeriod({ start: 1956, end: 1960 }, 1936, 1956)).toEqual({ start: 1956, end: 1956 });
+  });
+});
 
 describe('lineage', () => {
   const edges = lineageEdges(fixture.genres);

@@ -1,9 +1,9 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { loadSite } from '../../lib/data';
-import { timelineLanes } from '../../lib/graph/lineage';
-import { firstYear, formatPeriods } from '../../lib/graph/periods';
-import { artistHref, genreHref, href } from '../../lib/links';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSite } from '@/lib/data';
+import { timelineLanes } from '@/lib/graph/lineage';
+import { firstYear, formatPeriods } from '@/lib/graph/periods';
+import { artistHref, genreHref, href } from '@/lib/links';
 
 const { data, colors, genres } = await loadSite();
 const lanes = timelineLanes(data.genres);
@@ -19,7 +19,7 @@ const groups = data.genres
 <BaseLayout title="Artists" description="Bands and solo artists by their primary genre.">
   <h1>Artists</h1>
   <p class="lede">
-    {data.artists.length} bands and solo artists, grouped by primary genre in lineage order. Use <a href={href('search/?kind=artist')}>search</a> to filter
+    {data.artists.length} bands and solo artists, grouped by primary genre in lineage order. Use <a href={href('rock/search/?kind=artist')}>search</a> to filter
     by decade or country.
   </p>
   <div class="columns">

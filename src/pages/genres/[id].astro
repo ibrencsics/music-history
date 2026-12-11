@@ -13,13 +13,14 @@ import { artistHref, genreHref, href } from '../../lib/links';
 import { familyColor } from '../../lib/viz/colors';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('genres');
+  const entries = [...await getCollection('genres'), ...await getCollection('jazzGenres')];
   return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
-const site = await loadSite();
+const style = entry.collection === 'jazzGenres' ? 'jazz' : 'rock';
+const site = await loadSite(style);
 const { data, colors } = site;
 const genre = site.genres.get(entry.id)!;
 const color = colors[genre.id]!;
@@ -46,7 +47,7 @@ const anecdotes = anecdotesAbout(data, 'genre', genre.id).map((a) => a.id);
 const hasBody = Boolean(entry.body?.trim());
 ---
 
-<BaseLayout title={genre.name} description={genre.summary}>
+<BaseLayout title={genre.name} description={genre.summary} style={style}>
   <p class="eyebrow">
     <span class="swatch" style={`background:${familyColor(genre.family)}`}></span>
     {[`${genre.family} genre`, formatPeriod(genre.period), genre.origin.join(', ')].filter(Boolean).join(' · ')}
@@ -63,7 +64,7 @@ const hasBody = Boolean(entry.body?.trim());
   />
   <p class="small muted">
     Solid curves: developed from or subgenre of. Dotted: looser influence. See the whole picture on the{' '}
-    <a href={href('timeline/')}>timeline</a>.
+    <a href={href(`${style}/timeline/`)}>timeline</a>.
   </p>
 
   <div class="entity-grid">
@@ -116,7 +117,7 @@ const hasBody = Boolean(entry.body?.trim());
         )
       }
 
-      <AnecdoteList ids={anecdotes} />
+      <AnecdoteList ids={anecdotes} style={style} />
     </div>
 
     <aside class="aside-box">

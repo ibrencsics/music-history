@@ -2,12 +2,14 @@ import { getCollection } from 'astro:content';
 import type { MusicData } from './graph/types';
 import { validateData } from './graph/validate';
 import { genreColors } from './viz/colors';
+import { validateJazzIds } from './jazz/validate';
 
-let cached: Promise<MusicData> | undefined;
+export type Style = 'rock' | 'jazz';
+const cached = new Map<Style, Promise<MusicData>>();
 
 /** Data plus the derived lookups most pages need. */
-export async function loadSite() {
-  const data = await loadMusicData();
+export async function loadSite(style: Style = 'rock') {
+  const data = await loadMusicData(style);
   const colors = genreColors(data.genres);
   const artistCounts: Record<string, number> = {};
   data.artists.forEach((a) => a.genres.forEach((g) => (artistCounts[g] = (artistCounts[g] ?? 0) + 1)));
@@ -26,19 +28,23 @@ export async function loadSite() {
  * Loads all content collections into the plain data model, once per build. Fails the build on
  * dangling references or lineage cycles, so content mistakes surface immediately.
  */
-export function loadMusicData(): Promise<MusicData> {
-  cached ??= load();
-  return cached;
+export function loadMusicData(style: Style = 'rock'): Promise<MusicData> {
+  let data = cached.get(style);
+  if (!data) {
+    data = load(style);
+    cached.set(style, data);
+  }
+  return data;
 }
 
 const ids = (refs: { id: string }[]) => refs.map((r) => r.id);
 
-async function load(): Promise<MusicData> {
+async function load(style: Style): Promise<MusicData> {
   const [genres, artists, musicians, anecdotes] = await Promise.all([
-    getCollection('genres'),
-    getCollection('artists'),
-    getCollection('musicians'),
-    getCollection('anecdotes'),
+    style === 'jazz' ? getCollection('jazzGenres') : getCollection('genres'),
+    style === 'jazz' ? getCollection('jazzArtists') : getCollection('artists'),
+    style === 'jazz' ? getCollection('jazzMusicians') : getCollection('musicians'),
+    style === 'jazz' ? getCollection('jazzAnecdotes') : getCollection('anecdotes'),
   ]);
 
   const data: MusicData = {
@@ -90,6 +96,7 @@ async function load(): Promise<MusicData> {
   };
 
   const problems = validateData(data);
+  if (style === 'jazz') problems.push(...validateJazzIds(data, await loadMusicData('rock')));
   if (problems.length) throw new Error(`Content problems:\n- ${problems.join('\n- ')}`);
   return data;
 }

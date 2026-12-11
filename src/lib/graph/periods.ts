@@ -10,6 +10,13 @@ export const isOngoing = (period: Period) => period.end === undefined;
 export const overlaps = (period: Period, from: number, to: number) =>
   period.start <= to && periodEnd(period) >= from;
 
+/** Returns the part of a period inside an inclusive year range, if any. */
+export function clipPeriod(period: Period, from: number, to: number): { start: number; end: number } | undefined {
+  const start = Math.max(period.start, from);
+  const end = Math.min(periodEnd(period), to);
+  return start <= end ? { start, end } : undefined;
+}
+
 export const decadeOf = (year: number) => Math.floor(year / 10) * 10;
 
 /** Every decade a set of periods touches, ascending. */

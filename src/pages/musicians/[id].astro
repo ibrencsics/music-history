@@ -9,13 +9,14 @@ import { anecdotesAbout, membershipsOf } from '../../lib/graph/relations';
 import { artistHref, genreHref } from '../../lib/links';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('musicians');
+  const entries = [...await getCollection('musicians'), ...await getCollection('jazzMusicians')];
   return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
-const site = await loadSite();
+const style = entry.collection === 'jazzMusicians' ? 'jazz' : 'rock';
+const site = await loadSite(style);
 const { data, colors } = site;
 const musician = site.musicians.get(entry.id)!;
 const memberships = membershipsOf(data, musician.id);
@@ -36,7 +37,7 @@ const anecdotes = anecdotesAbout(data, 'musician', musician.id).map((a) => a.id)
 const hasBody = Boolean(entry.body?.trim());
 ---
 
-<BaseLayout title={musician.name} description={musician.summary}>
+<BaseLayout title={musician.name} description={musician.summary} style={style}>
   <p class="eyebrow">
     Musician · {musician.instruments.join(', ')}
     {musician.born && (musician.died ? ` · ${musician.born}–${musician.died}` : ` · born ${musician.born}`)}
@@ -87,7 +88,7 @@ const hasBody = Boolean(entry.body?.trim());
         )
       }
 
-      <AnecdoteList ids={anecdotes} />
+      <AnecdoteList ids={anecdotes} style={style} />
     </div>
     <aside class="aside-box">
       <dl class="facts">

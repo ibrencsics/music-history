@@ -1,9 +1,9 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { loadSite } from '../../lib/data';
-import { timelineLanes } from '../../lib/graph/lineage';
-import { decadeOf, formatPeriod } from '../../lib/graph/periods';
-import { genreHref } from '../../lib/links';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSite } from '@/lib/data';
+import { timelineLanes } from '@/lib/graph/lineage';
+import { decadeOf, formatPeriod } from '@/lib/graph/periods';
+import { genreHref } from '@/lib/links';
 
 const { data, colors, artistCounts } = await loadSite();
 const lanes = timelineLanes(data.genres);

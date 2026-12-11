@@ -7,6 +7,7 @@ export interface SearchAppProps {
   index: SearchEntry[];
   /** Colour per `kind:id` key; artists use their primary genre's colour. */
   colors: Record<string, string>;
+  style?: 'rock' | 'jazz';
 }
 
 const KINDS: { id: EntityKind; label: string }[] = [
@@ -19,7 +20,7 @@ const KINDS: { id: EntityKind; label: string }[] = [
 const LIMIT = 200;
 
 /** Client-side search over the build-time index, with filters mirrored in the URL. */
-export default function SearchApp({ index, colors }: SearchAppProps) {
+export default function SearchApp({ index, colors, style = 'rock' }: SearchAppProps) {
   const [query, setQuery] = useState('');
   const [kinds, setKinds] = useState<EntityKind[]>([]);
   const [family, setFamily] = useState<Family | ''>('');
@@ -147,7 +148,7 @@ export default function SearchApp({ index, colors }: SearchAppProps) {
           <li key={`${e.kind}:${e.id}`}>
             <span className={`kind-badge kind-${e.kind}`}>{e.kind}</span>
             <div>
-              <a href={entityHref(e.kind, e.id)}>
+              <a href={entityHref(e.kind, e.id, style)}>
                 {colors[`${e.kind}:${e.id}`] && <span className="swatch" style={{ background: colors[`${e.kind}:${e.id}`] }} />}
                 {e.name}
               </a>

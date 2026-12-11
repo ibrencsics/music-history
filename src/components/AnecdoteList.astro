@@ -1,17 +1,19 @@
 ---
 import { getCollection, render } from 'astro:content';
 import { loadSite } from '../lib/data';
+import type { Style } from '../lib/data';
 import { artistHref, genreHref, musicianHref } from '../lib/links';
 
 interface Props {
   /** Anecdote ids to show, in order. */
   ids: string[];
   heading?: string;
+  style?: Style;
 }
 
-const { ids, heading = 'Anecdotes' } = Astro.props;
-const site = await loadSite();
-const entries = (await getCollection('anecdotes'))
+const { ids, heading = 'Anecdotes', style = 'rock' } = Astro.props;
+const site = await loadSite(style);
+const entries = (style === 'jazz' ? await getCollection('jazzAnecdotes') : await getCollection('anecdotes'))
   .filter((e) => ids.includes(e.id))
   .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
 const rendered = await Promise.all(entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));

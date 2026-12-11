@@ -1,8 +1,8 @@
 ---
-import GenreNetwork from '../components/views/GenreNetwork';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { loadSite } from '../lib/data';
-import { buildNetwork } from '../lib/graph/network';
+import GenreNetwork from '@/components/views/GenreNetwork';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSite } from '@/lib/data';
+import { buildNetwork } from '@/lib/graph/network';
 
 const { data, colors } = await loadSite();
 const network = buildNetwork(data);

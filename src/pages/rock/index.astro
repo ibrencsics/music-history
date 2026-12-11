@@ -1,0 +1,84 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSite } from '@/lib/data';
+import { formatPeriod } from '@/lib/graph/periods';
+import { artistsOfGenre } from '@/lib/graph/relations';
+import { artistHref, genreHref, href, views } from '@/lib/links';
+import { rockOverview } from '@/lib/rock/overview';
+
+const site = await loadSite();
+const { data, colors, artistCounts } = site;
+const { rockGenres, busiest } = rockOverview(data, artistCounts);
+const grunge = site.genres.get('grunge');
+---
+
+<BaseLayout title="Rock / Metal" description="An interactive history of rock music: how genres developed, who shaped them, and how they connect.">
+  <p class="eyebrow">Volume 1 · Rock</p>
+  <h1>How rock music grew, branched and kept reinventing itself</h1>
+  <p class="lede">
+    Follow genres from the blues and rock and roll to post-punk, grunge and beyond. See which styles developed from which, the
+    bands that defined them, and the musicians who connected them.
+  </p>
+
+  <div class="stats-row">
+    <div><strong>{rockGenres.length}</strong> rock genres</div>
+    <div><strong>{data.genres.length - rockGenres.length}</strong> roots and neighbours</div>
+    <div><strong>{data.artists.length}</strong> artists</div>
+    <div><strong>{data.musicians.length}</strong> musicians</div>
+    <div><strong>{data.anecdotes.length}</strong> anecdotes</div>
+  </div>
+
+  <ul class="card-list">
+    {
+      views.map((view) => (
+        <li class="card">
+          <a href={href(`rock/${view.path}`)}>{view.title}</a>
+          <span>{view.summary}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>Most populated genres</h2>
+  <ul class="card-list">
+    {
+      busiest.map((g) => (
+        <li class="card" style={`--card-accent: ${colors[g.id]}`}>
+          <a href={genreHref(g.id)}>{g.name}</a>
+          <span>{g.summary}</span>
+          <small>
+            {formatPeriod(g.period)} · {artistCounts[g.id]} artists
+          </small>
+        </li>
+      ))
+    }
+  </ul>
+
+  {
+    grunge && (
+      <>
+        <h2>Start somewhere: grunge</h2>
+        <p class="prose">
+          {grunge.summary} It drew on <a href={genreHref('hardcore-punk')}>hardcore punk</a>,{' '}
+          <a href={genreHref('heavy-metal')}>heavy metal</a> and <a href={genreHref('noise-rock')}>noise rock</a>, and led to{' '}
+          <a href={genreHref('post-grunge')}>post-grunge</a>. Its key bands:{' '}
+          {artistsOfGenre(data, 'grunge')
+            .slice(0, 6)
+            .map((a, i) => (
+              <>
+                {i > 0 && ', '}
+                <a href={artistHref(a.id)}>{a.name}</a>
+              </>
+            ))}
+          . <a href={genreHref('grunge')}>Explore grunge →</a>
+        </p>
+      </>
+    )
+  }
+
+  <h2>Extending the history</h2>
+  <p class="prose">
+    Everything here is curated as Markdown files in <code>src/content/</code>: one file per genre, artist, musician and anecdote.
+    Add a file, link it to others by id, and rebuild. Discographies and Wikipedia summaries load live in your browser.
+  </p>
+</BaseLayout>
